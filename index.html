@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JOSUE AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10131c;color:white;font-family:Arial;height:100vh;display:flex;flex-direction:column}
+header{padding:20px;background:#191e2b;font-size:24px;font-weight:bold;color:#65d9ff}
+#chat{flex:1;overflow:auto;padding:15px}
+.msg{padding:13px;margin:10px 0;border-radius:14px;max-width:85%;white-space:pre-wrap;line-height:1.5}
+.user{background:#245b83;margin-left:auto}
+.bot{background:#242b3b}
+footer{display:flex;padding:12px;background:#191e2b;gap:8px}
+input{flex:1;min-width:0;padding:14px;border-radius:12px;border:0;background:#30394b;color:white;font-size:16px}
+button{background:#48c9ee;border:0;border-radius:12px;padding:12px;font-weight:bold}
+</style>
+</head>
+<body>
+<header>✨ JOSUE AI</header>
+<div id="chat"><div class="msg bot">¡Hola! Soy JOSUE AI. ¿En qué puedo ayudarte?</div></div>
+<footer>
+<input id="question" placeholder="Escribe tu mensaje...">
+<button onclick="send()">Enviar</button>
+</footer>
+<script>
+async function send(){
+ const input=document.getElementById('question');
+ const chat=document.getElementById('chat');
+ const q=input.value.trim();
+ if(!q)return;
+ chat.innerHTML+=`<div class="msg user"></div>`;
+ chat.lastElementChild.textContent=q;
+ input.value='';
+ const loading=document.createElement('div');
+ loading.className='msg bot';
+ loading.textContent='Pensando...';
+ chat.appendChild(loading);
+ chat.scrollTop=chat.scrollHeight;
+ try{
+  const r=await fetch('/.netlify/functions/chat',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({message:q})
+  });
+  const data=await r.json();
+  if(!r.ok)throw new Error(data.error||'Error de conexión');
+  loading.textContent=data.reply;
+ }catch(e){
+  loading.textContent='No pude conectar con Gemini: '+e.message;
+ }
+ chat.scrollTop=chat.scrollHeight;
+}
+document.getElementById('question').addEventListener('keydown',e=>{
+ if(e.key==='Enter')send();
+});
+</script>
+</body>
+</html>
